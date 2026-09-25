@@ -83,6 +83,7 @@ def replace_object(image, mask, pipe, old_object_name, new_object_description,
 
 if __name__ == "__main__":
     import argparse
+    import numpy as np
     from grounding import load_model as load_dino, detect_objects
     from sam2 import load_sam2, get_mask_from_box
 
@@ -93,6 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("--output_path", default="replaced_result.png")
     parser.add_argument("--steps", type=int, default=30)
     parser.add_argument("--guidance", type=float, default=8.5)
+    parser.add_argument("--threshold", type=float, default=0.25, help="confidence threshold for detection")
     args = parser.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -103,22 +105,36 @@ if __name__ == "__main__":
     detections = detect_objects(args.image_path, args.find_prompt, g_processor, g_model, device)
 
     if len(detections["boxes"]) == 0:
-        print("No object found for that prompt.")
+        print("No objects found for that prompt.")
         exit()
 
-    best_index = int(detections["scores"].argmax())
-    chosen_box = detections["boxes"][best_index].tolist()
-
-    print("\n[Stage 2] SAM 2...")
+    print("\n[Stage 2] SAM 2 (Processing all detected objects)...")
     s_processor, s_model = load_sam2(device)
-    mask = get_mask_from_box(image, chosen_box, s_processor, s_model, device)
+    
+    combined_mask = None
+    valid_detections = 0
+    
+    # Loop through all detections and combine their masks if they pass the threshold
+    for box, score in zip(detections["boxes"], detections["scores"]):
+        if score > args.threshold:
+            single_mask = get_mask_from_box(image, box.tolist(), s_processor, s_model, device)
+            if combined_mask is None:
+                combined_mask = single_mask
+            else:
+                combined_mask = combined_mask | single_mask
+            valid_detections += 1
+            
+    if valid_detections == 0:
+        print(f"Objects found, but none met the confidence threshold of {args.threshold}.")
+        exit()
+        
+    print(f"Successfully masked {valid_detections} object(s).")
 
     print("\n[Stage 3] Diffusion Replacement...")
     pipe = load_diffusion_inpainter(device)
     
-    # Passing both the old object and new object to properly format the prompts
     result_image = replace_object(
-        image, mask, pipe, 
+        image, combined_mask, pipe, 
         old_object_name=args.find_prompt,
         new_object_description=args.replace_with,
         num_inference_steps=args.steps,
