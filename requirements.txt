@@ -1,0 +1,13 @@
+torch
+torchvision
+transformers>=4.45.0
+diffusers
+accelerate
+datasets
+sentencepiece
+opencv-python-headless
+onnx
+onnxruntime
+pillow
+numpy
+matplotlib
