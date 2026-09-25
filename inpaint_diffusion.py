@@ -17,7 +17,8 @@ def load_diffusion_inpainter(device="cuda"):
     print("Diffusion model loaded successfully.")
     return pipe
 
-def dilate_mask(mask, dilation_pixels=15):
+def dilate_mask(mask, dilation_pixels=40):
+    # Increased from 15 to 40 to destroy the dog's exact silhouette
     mask_uint8 = (mask.astype(np.uint8)) * 255
     kernel = np.ones((dilation_pixels, dilation_pixels), np.uint8)
     dilated = cv2.dilate(mask_uint8, kernel, iterations=1)
@@ -27,12 +28,14 @@ def remove_object_diffusion(image, mask, pipe, prompt=None, negative_prompt=None
                             num_inference_steps=30, guidance_scale=7.5):
     original_size = image.size 
 
+    # 1. Update prompts to explicitly force grass and ban animals
     if prompt is None:
-        prompt = "empty background, natural scene, high quality photo, seamless"
+        prompt = "empty green grass, plain background, natural scene, high quality photo, seamless"
     if negative_prompt is None:
-        negative_prompt = "object, artifact, blurry, distorted, low quality"
+        negative_prompt = "dog, animal, pet, creature, living being, object, shadow, silhouette"
 
-    mask_dilated = dilate_mask(mask, dilation_pixels=15)
+    # 2. Use the new massive dilation
+    mask_dilated = dilate_mask(mask, dilation_pixels=40)
     mask_image = Image.fromarray((mask_dilated.astype(np.uint8)) * 255)
 
     image_resized = image.resize((512, 512))
@@ -46,7 +49,7 @@ def remove_object_diffusion(image, mask, pipe, prompt=None, negative_prompt=None
         image=image_resized,
         mask_image=mask_resized,
         num_inference_steps=num_inference_steps,
-        guidance_scale=guidance_scale,
+        guidance_scale=8.5, # Increased from 7.5 to force the model to listen to the text
     ).images[0]
 
     result_resized = result.resize(original_size)
