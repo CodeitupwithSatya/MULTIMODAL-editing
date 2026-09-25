@@ -38,7 +38,7 @@ if __name__ == "__main__":
     import argparse
     # Updated imports to match our clean 2nd-year codebase
     from grounding import load_model as load_dino, detect_objects
-    from segment_sam2 import load_sam2, get_mask_from_box
+    from sam2 import load_sam2, get_mask_from_box
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--image_path", required=True)
