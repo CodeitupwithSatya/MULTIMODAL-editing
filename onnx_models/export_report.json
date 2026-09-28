@@ -1,0 +1,40 @@
+{
+  "dino": {
+    "params_M": 172.2,
+    "input_size": 800,
+    "text_len": 32,
+    "opset": 17,
+    "export_seconds": 31.6,
+    "onnx_fp32_MB": 697.1,
+    "onnx_optimized_MB": 752.1,
+    "max_abs_diff": [
+      NaN,
+      0.34793269634246826
+    ],
+    "torch_sec": 8.36,
+    "ort_sec": 6.11
+  },
+  "sam2": {
+    "params_M_full_model": 31.4,
+    "params_M_encoder": 27.2,
+    "opset": 17,
+    "export_seconds": 5.1,
+    "onnx_fp32_MB": 109.4,
+    "onnx_optimized_MB": 134.2,
+    "max_abs_diff": [
+      6.854534149169922e-07,
+      2.0265579223632812e-06,
+      1.0251998901367188e-05
+    ],
+    "torch_sec": 2.23,
+    "ort_sec": 2.29
+  },
+  "sd": {
+    "error": "AttributeError: 'numpy.random.mtrand.RandomState' object has no attribute 'device'"
+  },
+  "env": {
+    "onnxruntime": "1.30.0",
+    "torch": "2.10.0+cu128",
+    "threads": 4
+  }
+}
