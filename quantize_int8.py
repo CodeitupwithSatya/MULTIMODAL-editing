@@ -44,7 +44,6 @@ from onnxruntime.quantization import (
 from onnxruntime.quantization.shape_inference import quant_pre_process
 
 from export_onnx import bench, get_dir_size_mb, create_ort_session, preprocess_dino_static, tokenize_dino_static
-
 REPORT = {}
 
 DINO_EXCLUDE = ["bbox_embed", "class_embed", "sampling_offsets", "attention_weights", "reference_points"]
