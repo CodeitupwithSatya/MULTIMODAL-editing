@@ -4,14 +4,22 @@
 # stage by using an LCM LoRA to reduce inference steps from 30 down to 4.
 
 import torch
+import cv2
+import numpy as np
 from PIL import Image
 import argparse
 from diffusers import StableDiffusionInpaintPipeline, LCMScheduler
 
-# Reuse your existing detection and segmentation modules
+# Reuse detection and segmentation modules
 from grounding import load_model as load_dino, detect_objects
 from sam2 import load_sam2, get_mask_from_box
-from replace_object import get_adaptive_dilation  # Assuming you have this function in replace_object.py
+
+
+def get_adaptive_dilation(width, height, factor=0.05, min_pixels=5, max_pixels=30):
+    """Dynamically scales mask dilation based on the target object's dimensions."""
+    dim = max(width, height)
+    dilation = int(dim * factor)
+    return max(min_pixels, min(dilation, max_pixels))
 
 def load_lcm_inpainter(device="cpu"):
     """
