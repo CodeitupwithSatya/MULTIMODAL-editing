@@ -88,7 +88,7 @@ if __name__ == "__main__":
     import argparse
     # Ensuring imports match our actual local file structures exactly
     from grounding import load_model as load_dino, detect_objects
-    from segment_sam2 import load_sam2, get_mask_from_box
+    from sam2 import load_sam2, get_mask_from_box
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--image_path", required=True)
