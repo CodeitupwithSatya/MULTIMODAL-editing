@@ -20,7 +20,7 @@ from optimum.onnxruntime import ORTStableDiffusionInpaintPipeline
 import cv2
 
 # Configuration
-DATASET_DIR = Path("/kaggle/working/repo/micro_dataset/images")
+DATASET_DIR = Path("/kaggle/working/MULTIMODAL-editing/micro_dataset/images")
 OUTPUT_DIR = Path("/kaggle/working/MULTIMODAL-editing/evaluation_outputs")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 SUITE_PATH = Path("test_suite.json")
